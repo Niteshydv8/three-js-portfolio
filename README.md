@@ -19,7 +19,7 @@ Every piece is a single self-contained HTML file (Three.js loaded from CDN) — 
 | 🌀 Torus Knot | [`torus.html`](torus.html) | A metallic torus knot with wireframe shell that morphs and pulses under violet/cyan lights, orbiting sparks. Drag to rotate. |
 | 🎆 Fireworks | [`fireworks.html`](fireworks.html) | Click/tap to launch particle firework bursts with gravity and drag over a starry sky; auto-launches too. |
 | 🌹 Night Garden | [`garden.html`](garden.html) | A glowing rose field (pink/red/white/blue) under a full moon and stars, dotted pink hearts floating up, sparkling cursive “for you” particle text, fireflies and drag parallax. Inspired by [@arpita_techai](https://www.instagram.com/arpita_techai/). |
-| 🏠 Landing | [`index.html`](index.html) | Portfolio home page linking the portfolio and all eleven pieces. |
+| 🏠 Landing | [`index.html`](index.html) | Portfolio home page — editorial index of all pieces, hero rose modelled and rendered in Blender (Cycles), embedded in the page. |
 
 ## How to run
 
