@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Fireworks — Three.js</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{background:linear-gradient(#02030d 55%,#0a1030);color:#fff;font-family:system-ui,sans-serif;overflow:hidden}
+canvas{display:block;touch-action:none}.ui{position:fixed;left:0;right:0;bottom:22px;text-align:center;pointer-events:none}
+.ui h1{font-size:15px;letter-spacing:.35em}.ui p{font-size:12px;color:#aeb9e8;margin-top:6px}
+a.back{position:fixed;top:16px;left:16px;color:#e8ecff;text-decoration:none;font-size:13px;background:rgba(255,255,255,.08);padding:8px 14px;border-radius:999px;z-index:2}
+</style></head><body>
+<a class="back" href="index.html">← Portfolio</a>
+<div class="ui"><h1>FIREWORKS</h1><p>Tap / click anywhere to launch</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,300);
+camera.position.z=46;
+var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+document.body.appendChild(renderer.domElement);
+// stars
+var SN=1100,sp=new Float32Array(SN*3);
+for(var j=0;j<SN;j++){sp[j*3]=(Math.random()-.5)*130;sp[j*3+1]=Math.random()*62-16;sp[j*3+2]=-34-Math.random()*30;}
+var sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+scene.add(new THREE.Points(sg,new THREE.PointsMaterial({size:.2,color:0xcdd6ff,transparent:true,opacity:.8,depthWrite:false})));
+var palette=[0xff5ca8,0xffd166,0x2ee6ff,0x8b5cff,0x5cff9d,0xff7a59,0xffffff];
+var bursts=[];
+function burst(x,y){
+  var n=innerWidth<600?260:420;
+  var pos=new Float32Array(n*3),col=new Float32Array(n*3),vel=new Float32Array(n*3);
+  var base=new THREE.Color(palette[Math.floor(Math.random()*palette.length)]);
+  var base2=new THREE.Color(palette[Math.floor(Math.random()*palette.length)]);
+  var tmp=new THREE.Color();
+  for(var i=0;i<n;i++){
+    pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=(Math.random()-.5)*3;
+    var th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);
+    var sp2=(5.5+Math.random()*7.5)*(Math.random()<.16?1.45:1);
+    vel[i*3]=Math.sin(ph)*Math.cos(th)*sp2;
+    vel[i*3+1]=Math.cos(ph)*sp2;
+    vel[i*3+2]=Math.sin(ph)*Math.sin(th)*sp2*.45;
+    tmp.copy(base).lerp(base2,Math.random());
+    col[i*3]=tmp.r;col[i*3+1]=tmp.g;col[i*3+2]=tmp.b;
+  }
+  var g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  var m=new THREE.PointsMaterial({size:.34,vertexColors:true,transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending});
+  var pts=new THREE.Points(g,m);scene.add(pts);
+  bursts.push({pts:pts,vel:vel,age:0,life:2.1+Math.random()*.9});
+  if(bursts.length>16){var old=bursts.shift();scene.remove(old.pts);old.pts.geometry.dispose();old.pts.material.dispose();}
+}
+function launchAt(cx,cy){
+  var nx=(cx/innerWidth)*2-1,ny=-((cy/innerHeight)*2-1);
+  var h=2*Math.tan(camera.fov*Math.PI/360)*camera.position.z;
+  burst(nx*h*camera.aspect/2,ny*h/2+3);
+}
+renderer.domElement.addEventListener('pointerdown',function(e){launchAt(e.clientX,e.clientY);});
+var lastAuto=0;
+burst(-12,13);burst(10,17);burst(0,9);
+var prev=performance.now();
+function animate(t){requestAnimationFrame(animate);
+  var dt=Math.min(.05,(t-prev)/1000);prev=t;
+  if(t-lastAuto>1500){lastAuto=t;burst((Math.random()-.5)*46,7+Math.random()*17);}
+  for(var b=bursts.length-1;b>=0;b--){
+    var B=bursts[b];B.age+=dt;
+    var arr=B.pts.geometry.attributes.position.array;
+    for(var i=0;i<arr.length;i+=3){
+      B.vel[i+1]-=5.4*dt;
+      var dragF=Math.pow(.32,dt);
+      B.vel[i]*=dragF;B.vel[i+1]*=dragF;B.vel[i+2]*=dragF;
+      arr[i]+=B.vel[i]*dt;arr[i+1]+=B.vel[i+1]*dt;arr[i+2]+=B.vel[i+2]*dt;
+    }
+    B.pts.geometry.attributes.position.needsUpdate=true;
+    B.pts.material.opacity=Math.max(0,1-B.age/B.life);
+    if(B.age>=B.life){scene.remove(B.pts);B.pts.geometry.dispose();B.pts.material.dispose();bursts.splice(b,1);}
+  }
+  renderer.render(scene,camera);}
+requestAnimationFrame(animate);
+addEventListener('resize',function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+})();
+</script></body></html>

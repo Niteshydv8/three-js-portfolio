@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Particle Wave — Three.js</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{background:radial-gradient(ellipse at 50% 120%,#07304d 0%,#02050f 68%);color:#fff;font-family:system-ui,sans-serif;overflow:hidden}
+canvas{display:block;touch-action:none}.ui{position:fixed;left:0;right:0;bottom:22px;text-align:center;pointer-events:none}
+.ui h1{font-size:15px;letter-spacing:.35em}.ui p{font-size:12px;color:#9fcbe8;margin-top:6px}
+a.back{position:fixed;top:16px;left:16px;color:#dff3ff;text-decoration:none;font-size:13px;background:rgba(255,255,255,.08);padding:8px 14px;border-radius:999px;z-index:2}
+</style></head><body>
+<a class="back" href="index.html">← Portfolio</a>
+<div class="ui"><h1>WAVE</h1><p>Move / touch to ripple the ocean</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,200);
+camera.position.set(0,17,30);camera.lookAt(0,0,0);
+var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+document.body.appendChild(renderer.domElement);
+var cols=innerWidth<600?90:140,rows=innerWidth<600?60:90,W=52,D=34,N=cols*rows;
+var pos=new Float32Array(N*3),col=new Float32Array(N*3),base=[];
+var cLow=new THREE.Color(0x0b5fa5),cHigh=new THREE.Color(0x7ff3ff),tmp=new THREE.Color();
+var k=0;
+for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){
+  var x=(c/(cols-1)-.5)*W,z=(r/(rows-1)-.5)*D;
+  base.push([x,z]);pos[k*3]=x;pos[k*3+1]=0;pos[k*3+2]=z;k++;
+}
+var geo=new THREE.BufferGeometry();
+geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+scene.add(new THREE.Points(geo,new THREE.PointsMaterial({size:.22,vertexColors:true,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending})));
+var ripples=[],mx=999,mz=999,lastRipple=0;
+function pointer(e){
+  var nx=(e.clientX/innerWidth)*2-1,ny=(e.clientY/innerHeight)*2-1;
+  mx=nx*W*.55;mz=ny*D*.75;
+  var now=performance.now();
+  if(now-lastRipple>130){ripples.push({x:mx,z:mz,t:now});if(ripples.length>14)ripples.shift();lastRipple=now;}
+}
+addEventListener('pointermove',pointer);
+addEventListener('pointerdown',pointer);
+function animate(t){requestAnimationFrame(animate);
+  var time=t*.001;
+  ripples=ripples.filter(function(rp){return t-rp.t<2600;});
+  for(var i=0;i<N;i++){
+    var x=base[i][0],z=base[i][1];
+    var y=Math.sin(x*.32+time*1.4)*.85+Math.cos(z*.42+time*1.1)*.7+Math.sin((x+z)*.18+time*.7)*.5;
+    for(var q=0;q<ripples.length;q++){
+      var rp=ripples[q],dx=x-rp.x,dz=z-rp.z,d=Math.sqrt(dx*dx+dz*dz),age=(t-rp.t)*.001;
+      y+=Math.sin(d*1.5-age*9)*Math.exp(-d*.22)*Math.exp(-age*1.7)*1.5;
+    }
+    pos[i*3+1]=y;
+    var h=Math.max(0,Math.min(1,(y+2)/4.4));
+    tmp.copy(cLow).lerp(cHigh,h);
+    col[i*3]=tmp.r;col[i*3+1]=tmp.g;col[i*3+2]=tmp.b;
+  }
+  geo.attributes.position.needsUpdate=true;
+  geo.attributes.color.needsUpdate=true;
+  camera.position.x=Math.sin(time*.12)*3;camera.lookAt(0,0,0);
+  renderer.render(scene,camera);}
+requestAnimationFrame(animate);
+addEventListener('resize',function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+})();
+</script></body></html>

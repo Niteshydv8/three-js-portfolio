@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nitesh Yadav — Three.js Portfolio</title>
+<meta name="description" content="Interactive Three.js experiments by Nitesh Yadav: a 22,000-word flower, particle name, beating heart, particle globe, galaxy, DNA helix, wave ocean, Saturn, torus knot, fireworks and a glowing night garden.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#05060f;color:#eef1ff;font-family:system-ui,-apple-system,sans-serif;min-height:100vh;
+background-image:radial-gradient(700px 420px at 15% -5%,rgba(124,92,255,.28),transparent 60%),
+radial-gradient(700px 420px at 90% 0%,rgba(255,92,168,.20),transparent 60%),
+radial-gradient(800px 500px at 50% 115%,rgba(64,160,255,.18),transparent 60%)}
+.wrap{max-width:1080px;margin:0 auto;padding:56px 20px 40px}
+.eyebrow{letter-spacing:.4em;font-size:11px;color:#9aa3c7;text-transform:uppercase}
+h1{font-size:clamp(38px,7vw,68px);line-height:1.05;margin:14px 0 10px;
+background:linear-gradient(90deg,#8fd8ff,#b79cff,#ff8ac2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#aab3d6;font-size:16px;max-width:620px;line-height:1.6}
+.links{margin:22px 0 40px;display:flex;gap:12px;flex-wrap:wrap}
+.links a{color:#fff;text-decoration:none;font-size:14px;padding:10px 18px;border-radius:999px;
+background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);transition:.2s}
+.links a:hover{background:rgba(255,255,255,.14);transform:translateY(-1px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.card{display:block;text-decoration:none;color:inherit;border-radius:20px;padding:26px 22px;min-height:210px;
+background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);transition:.25s;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.28)}
+.card .icon{font-size:40px;line-height:1}
+.card h2{font-size:20px;margin:16px 0 8px}
+.card p{color:#aab3d6;font-size:14px;line-height:1.55}
+.card .tag{position:absolute;top:16px;right:16px;font-size:10px;letter-spacing:.18em;color:#cdd6ff;
+background:rgba(255,255,255,.08);padding:5px 9px;border-radius:999px;text-transform:uppercase}
+.card.flower{background:linear-gradient(160deg,rgba(255,92,168,.16),rgba(255,255,255,.03))}
+.card.name{background:linear-gradient(160deg,rgba(124,92,255,.20),rgba(255,255,255,.03))}
+.card.heart{background:linear-gradient(160deg,rgba(255,60,110,.18),rgba(255,255,255,.03))}
+.card.globe{background:linear-gradient(160deg,rgba(64,160,255,.20),rgba(255,255,255,.03))}
+.card.galaxy{background:linear-gradient(160deg,rgba(255,170,90,.18),rgba(255,255,255,.03))}
+.card.dna{background:linear-gradient(160deg,rgba(46,230,200,.18),rgba(255,255,255,.03))}
+.card.wave{background:linear-gradient(160deg,rgba(46,180,255,.20),rgba(255,255,255,.03))}
+.card.saturn{background:linear-gradient(160deg,rgba(232,200,140,.20),rgba(255,255,255,.03))}
+.card.torus{background:linear-gradient(160deg,rgba(139,92,255,.22),rgba(255,255,255,.03))}
+.card.fireworks{background:linear-gradient(160deg,rgba(255,209,102,.20),rgba(255,255,255,.03))}
+.card.garden{background:linear-gradient(160deg,rgba(255,110,180,.22),rgba(64,92,230,.10))}
+footer{margin-top:44px;color:#7c86ad;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:#aab3d6}
+</style></head><body>
+<div class="wrap">
+  <div class="eyebrow">Three.js · Creative Coding</div>
+  <h1>Nitesh Yadav</h1>
+  <p class="sub">Interactive 3D experiments built with Three.js — thousands of particles, words and light, running live in your browser. Tap a card and play.</p>
+  <div class="links">
+    <a href="https://github.com/Niteshydv8" target="_blank" rel="noopener">GitHub · @Niteshydv8</a>
+    <a href="https://github.com/Niteshydv8/three-js-portfolio" target="_blank" rel="noopener">Source code</a>
+  </div>
+  <div class="grid">
+    <a class="card garden" href="portfolio.html">
+      <span class="tag">Main portfolio</span><div class="icon">🌙</div>
+      <h2>Night-Garden Portfolio</h2>
+      <p>My full portfolio in a glowing Three.js garden — scroll and the camera travels the stone path.</p>
+    </a>
+    <a class="card flower" href="flower.html">
+      <span class="tag">22,000 words</span><div class="icon">🌸</div>
+      <h2>I Love You Flower</h2>
+      <p>A blooming rose written 22,000 times — “I love you” in 120 languages, stem, leaves and all.</p>
+    </a>
+    <a class="card name" href="name-particles.html">
+      <span class="tag">Interactive</span><div class="icon">✨</div>
+      <h2>NITESH Particles</h2>
+      <p>My name in thousands of glowing particles. Move or touch to scatter them — they reform.</p>
+    </a>
+    <a class="card heart" href="heart.html">
+      <span class="tag">Drag</span><div class="icon">❤️</div>
+      <h2>Particle Heart</h2>
+      <p>A beating 3D heart made of light particles. Drag to spin it around.</p>
+    </a>
+    <a class="card globe" href="globe.html">
+      <span class="tag">Drag</span><div class="icon">🌍</div>
+      <h2>Particle Globe</h2>
+      <p>A rotating Earth of particles with glowing arcs connecting cities across the world.</p>
+    </a>
+    <a class="card galaxy" href="galaxy.html">
+      <span class="tag">Drag</span><div class="icon">🌌</div>
+      <h2>Spiral Galaxy</h2>
+      <p>Tens of thousands of stars in three spiral arms, warm core fading to blue edges.</p>
+    </a>
+    <a class="card dna" href="dna.html">
+      <span class="tag">Drag</span><div class="icon">🧬</div>
+      <h2>DNA Helix</h2>
+      <p>A glowing double helix — teal and pink strands with rungs, slowly turning in space.</p>
+    </a>
+    <a class="card wave" href="wave.html">
+      <span class="tag">Touch</span><div class="icon">🌊</div>
+      <h2>Particle Wave</h2>
+      <p>An ocean of light particles. Move or touch to send ripples across the water.</p>
+    </a>
+    <a class="card saturn" href="saturn.html">
+      <span class="tag">Drag</span><div class="icon">🪐</div>
+      <h2>Saturn</h2>
+      <p>A banded golden planet wrapped in particle rings, Cassini gap and all.</p>
+    </a>
+    <a class="card torus" href="torus.html">
+      <span class="tag">Morphing</span><div class="icon">🌀</div>
+      <h2>Torus Knot</h2>
+      <p>A glowing metallic knot that breathes and morphs under violet and cyan light.</p>
+    </a>
+    <a class="card fireworks" href="fireworks.html">
+      <span class="tag">Tap</span><div class="icon">🎆</div>
+      <h2>Fireworks</h2>
+      <p>Tap anywhere to launch a burst of coloured sparks over a starry sky.</p>
+    </a>
+    <a class="card garden" href="garden.html">
+      <span class="tag">Drag</span><div class="icon">🌹</div>
+      <h2>Night Garden</h2>
+      <p>A glowing flower field under the moon — floating hearts and “for you” sparkling in the sky. Inspired by @arpita_techai.</p>
+    </a>
+  </div>
+  <footer>
+    <span>© 2026 Nitesh Yadav · MIT License</span>
+    <span>Built with <a href="https://threejs.org" target="_blank" rel="noopener">Three.js</a></span>
+  </footer>
+</div>
+</body></html>

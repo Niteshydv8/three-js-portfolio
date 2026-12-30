@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Spiral Galaxy — Three.js</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{background:radial-gradient(ellipse at center,#0b0620 0%,#03040c 72%);color:#fff;font-family:system-ui,sans-serif;overflow:hidden}
+canvas{display:block;touch-action:none}.ui{position:fixed;left:0;right:0;bottom:22px;text-align:center;pointer-events:none}
+.ui h1{font-size:15px;letter-spacing:.35em}.ui p{font-size:12px;color:#aaa6d8;margin-top:6px}
+a.back{position:fixed;top:16px;left:16px;color:#e6e2ff;text-decoration:none;font-size:13px;background:rgba(255,255,255,.08);padding:8px 14px;border-radius:999px;z-index:2}
+</style></head><body>
+<a class="back" href="index.html">← Portfolio</a>
+<div class="ui"><h1>GALAXY</h1><p>Drag to rotate · scroll-free spiral of stars</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,200);
+camera.position.set(0,16,34);
+var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+document.body.appendChild(renderer.domElement);
+var group=new THREE.Group();group.rotation.x=.42;scene.add(group);
+var N=innerWidth<600?18000:34000,pos=new Float32Array(N*3),col=new Float32Array(N*3);
+var cCore=new THREE.Color(0xffd9a0),cMid=new THREE.Color(0xff8ac2),cEdge=new THREE.Color(0x6ea8ff),tmp=new THREE.Color();
+function gauss(){return (Math.random()+Math.random()+Math.random()-1.5)/1.5;}
+for(var i=0;i<N;i++){
+  var r=Math.pow(Math.random(),.62)*17,arm=(i%3)*(Math.PI*2/3),spin=r*.34;
+  var spread=.22+r*.075,a=arm+spin+gauss()*spread*.55;
+  pos[i*3]=Math.cos(a)*r+gauss()*spread;
+  pos[i*3+1]=gauss()*(1.5*Math.exp(-r*.18)+.12);
+  pos[i*3+2]=Math.sin(a)*r+gauss()*spread;
+  var t=r/17;tmp.copy(t<.45?cCore:cMid).lerp(t<.45?cMid:cEdge,t<.45?t/.45:(t-.45)/.55);
+  var b=.55+Math.random()*.65;col[i*3]=tmp.r*b;col[i*3+1]=tmp.g*b;col[i*3+2]=tmp.b*b;
+}
+var geo=new THREE.BufferGeometry();
+geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+group.add(new THREE.Points(geo,new THREE.PointsMaterial({size:.13,vertexColors:true,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending})));
+// background stars
+var SN=1400,sp=new Float32Array(SN*3);
+for(var j=0;j<SN;j++){var th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1),rr=55+Math.random()*35;
+sp[j*3]=rr*Math.sin(ph)*Math.cos(th);sp[j*3+1]=rr*Math.cos(ph);sp[j*3+2]=rr*Math.sin(ph)*Math.sin(th);}
+var sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+scene.add(new THREE.Points(sg,new THREE.PointsMaterial({size:.18,color:0xcdd6ff,transparent:true,opacity:.7,depthWrite:false})));
+var drag=false,px=0,py=0,ry=0,rx=.42,vy=.0016,vx=0;
+renderer.domElement.addEventListener('pointerdown',function(e){drag=true;px=e.clientX;py=e.clientY;});
+addEventListener('pointermove',function(e){if(!drag)return;vy=(e.clientX-px)*.00035;vx=(e.clientY-py)*.00035;ry+=(e.clientX-px)*.007;rx+=(e.clientY-py)*.007;rx=Math.max(-.2,Math.min(1.25,rx));px=e.clientX;py=e.clientY;});
+addEventListener('pointerup',function(){drag=false;});
+function animate(){requestAnimationFrame(animate);
+  if(!drag){ry+=vy+.0016;rx+=vx;vy*=.95;vx*=.95;}
+  group.rotation.y=ry;group.rotation.x=rx;
+  renderer.render(scene,camera);}
+animate();
+addEventListener('resize',function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+})();
+</script></body></html>

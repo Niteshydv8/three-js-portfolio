@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DNA Helix — Three.js</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{background:radial-gradient(ellipse at center,#041a1c 0%,#03060f 72%);color:#fff;font-family:system-ui,sans-serif;overflow:hidden}
+canvas{display:block;touch-action:none}.ui{position:fixed;left:0;right:0;bottom:22px;text-align:center;pointer-events:none}
+.ui h1{font-size:15px;letter-spacing:.35em}.ui p{font-size:12px;color:#9fd8d2;margin-top:6px}
+a.back{position:fixed;top:16px;left:16px;color:#d8fff8;text-decoration:none;font-size:13px;background:rgba(255,255,255,.08);padding:8px 14px;border-radius:999px;z-index:2}
+</style></head><body>
+<a class="back" href="index.html">← Portfolio</a>
+<div class="ui"><h1>DNA</h1><p>Drag to rotate · double helix</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,100);
+camera.position.z=30;
+var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,.55));
+var l1=new THREE.PointLight(0x39f5d8,1.6,80);l1.position.set(-14,10,16);scene.add(l1);
+var l2=new THREE.PointLight(0xff5ca8,1.4,80);l2.position.set(14,-8,14);scene.add(l2);
+var group=new THREE.Group();scene.add(group);
+var pairs=innerWidth<600?64:84,R=5.2,H=26;
+var sphere=new THREE.SphereGeometry(.34,14,14);
+var mA=new THREE.MeshStandardMaterial({color:0x2ee6c8,roughness:.25,metalness:.1,emissive:0x063f36});
+var mB=new THREE.MeshStandardMaterial({color:0xff5ca8,roughness:.25,metalness:.1,emissive:0x430d28});
+var rungMat=new THREE.MeshStandardMaterial({color:0xbfe9ff,roughness:.4,transparent:true,opacity:.75});
+var rungGeo=new THREE.CylinderGeometry(.07,.07,R*2,6);
+for(var i=0;i<pairs;i++){
+  var t=i/(pairs-1),a=t*Math.PI*7,y=(t-.5)*H;
+  var x=Math.cos(a)*R,z=Math.sin(a)*R;
+  var s1=new THREE.Mesh(sphere,mA);s1.position.set(x,y,z);group.add(s1);
+  var s2=new THREE.Mesh(sphere,mB);s2.position.set(-x,y,-z);group.add(s2);
+  if(i%2===0){var rung=new THREE.Mesh(rungGeo,rungMat);rung.position.set(0,y,0);
+    rung.rotation.z=Math.PI/2;rung.rotation.y=-a;group.add(rung);}
+}
+// floating dust
+var N=900,pos=new Float32Array(N*3);
+for(var j=0;j<N;j++){pos[j*3]=(Math.random()-.5)*44;pos[j*3+1]=(Math.random()-.5)*36;pos[j*3+2]=(Math.random()-.5)*30-6;}
+var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+scene.add(new THREE.Points(g,new THREE.PointsMaterial({size:.12,color:0x9fe8ff,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending})));
+var drag=false,px=0,py=0,ry=0,rx=.12,vy=.006,vx=0;
+renderer.domElement.addEventListener('pointerdown',function(e){drag=true;px=e.clientX;py=e.clientY;});
+addEventListener('pointermove',function(e){if(!drag)return;vy=(e.clientX-px)*.0005;vx=(e.clientY-py)*.0005;ry+=(e.clientX-px)*.009;rx+=(e.clientY-py)*.009;rx=Math.max(-1,Math.min(1,rx));px=e.clientX;py=e.clientY;});
+addEventListener('pointerup',function(){drag=false;});
+function animate(t){requestAnimationFrame(animate);
+  if(!drag){ry+=vy+.006;rx+=vx;vy*=.96;vx*=.96;}
+  group.rotation.y=ry;group.rotation.x=rx;
+  group.position.y=Math.sin(t*.0008)*.7;
+  renderer.render(scene,camera);}
+requestAnimationFrame(animate);
+addEventListener('resize',function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+})();
+</script></body></html>

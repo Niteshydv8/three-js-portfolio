@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NITESH — 3D Particles</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#05060f;color:#fff;font-family:system-ui,sans-serif;overflow:hidden}
+canvas{display:block}
+.ui{position:fixed;left:0;right:0;bottom:22px;text-align:center;pointer-events:none;padding:0 16px}
+.ui h1{font-size:15px;letter-spacing:.35em;font-weight:600}
+.ui p{font-size:12px;color:#9aa3c7;margin-top:6px}
+a.back{position:fixed;top:16px;left:16px;color:#cfd6ff;text-decoration:none;font-size:13px;background:rgba(255,255,255,.08);padding:8px 14px;border-radius:999px;backdrop-filter:blur(6px)}
+</style></head><body>
+<a class="back" href="index.html">← Portfolio</a>
+<div class="ui"><h1>NITESH</h1><p>Move / touch to scatter · particles reform on their own</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var scene=new THREE.Scene();
+var camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,100);
+camera.position.z=42;
+var renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// Sample "NITESH" from an offscreen canvas
+function sampleText(){
+  var c=document.createElement('canvas');c.width=900;c.height=220;
+  var x=c.getContext('2d');
+  x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
+  x.font='900 150px Arial, sans-serif';
+  x.fillText('NITESH',450,115);
+  var d=x.getImageData(0,0,900,220).data,pts=[],step=innerWidth<600?5:4;
+  for(var j=0;j<220;j+=step)for(var i=0;i<900;i+=step){
+    if(d[(j*900+i)*4+3]>128)pts.push([(i-450)/16,(110-j)/16]);
+  }
+  return pts;
+}
+var home=sampleText(),N=home.length;
+var pos=new Float32Array(N*3),col=new Float32Array(N*3),vel=new Float32Array(N*3);
+var palette=[[0.45,0.85,1],[0.65,0.5,1],[1,0.45,0.8],[0.4,1,0.85]];
+for(var i=0;i<N;i++){
+  pos[i*3]=(Math.random()-0.5)*90;pos[i*3+1]=(Math.random()-0.5)*50;pos[i*3+2]=(Math.random()-0.5)*20;
+  var p=palette[i%palette.length];
+  col[i*3]=p[0];col[i*3+1]=p[1];col[i*3+2]=p[2];
+}
+var geo=new THREE.BufferGeometry();
+geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+var mat=new THREE.PointsMaterial({size:innerWidth<600?0.55:0.42,vertexColors:true,transparent:true,opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending});
+var points=new THREE.Points(geo,mat);scene.add(points);
+
+// pointer in world coords (z=0 plane)
+var pointer={x:9999,y:9999,active:false};
+function setPointer(cx,cy){
+  var v=new THREE.Vector3((cx/innerWidth)*2-1,-(cy/innerHeight)*2+1,0.5).unproject(camera);
+  var dir=v.sub(camera.position).normalize();
+  var t=-camera.position.z/dir.z;
+  var hit=camera.position.clone().add(dir.multiplyScalar(t));
+  pointer.x=hit.x;pointer.y=hit.y;pointer.active=true;
+}
+addEventListener('pointermove',function(e){setPointer(e.clientX,e.clientY);});
+addEventListener('pointerdown',function(e){setPointer(e.clientX,e.clientY);});
+addEventListener('pointerleave',function(){pointer.active=false;});
+addEventListener('touchend',function(){pointer.active=false;});
+
+var R=7,R2=R*R;
+function animate(t){
+  requestAnimationFrame(animate);
+  var time=t*0.001;
+  for(var i=0;i<N;i++){
+    var ix=i*3,iy=ix+1,iz=ix+2;
+    var hx=home[i][0],hy=home[i][1]+Math.sin(time*1.4+hx*0.25)*0.18;
+    // spring home
+    vel[ix]+=(hx-pos[ix])*0.028;
+    vel[iy]+=(hy-pos[iy])*0.028;
+    vel[iz]+=(0-pos[iz])*0.028;
+    // repel
+    if(pointer.active){
+      var dx=pos[ix]-pointer.x,dy=pos[iy]-pointer.y,d2=dx*dx+dy*dy;
+      if(d2<R2&&d2>0.001){
+        var d=Math.sqrt(d2),f=(1-d/R)*1.6;
+        vel[ix]+=dx/d*f;vel[iy]+=dy/d*f;vel[iz]+=(Math.random()-0.3)*f*0.7;
+      }
+    }
+    vel[ix]*=0.86;vel[iy]*=0.86;vel[iz]*=0.86;
+    pos[ix]+=vel[ix];pos[iy]+=vel[iy];pos[iz]+=vel[iz];
+  }
+  geo.attributes.position.needsUpdate=true;
+  points.rotation.y=Math.sin(time*0.35)*0.10;
+  points.rotation.x=Math.cos(time*0.28)*0.05;
+  renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+addEventListener('resize',function(){
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+})();
+</script></body></html>

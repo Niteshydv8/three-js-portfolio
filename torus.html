@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Torus Knot — Three.js</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{background:radial-gradient(ellipse at center,#120826 0%,#03040f 72%);color:#fff;font-family:system-ui,sans-serif;overflow:hidden}
+canvas{display:block;touch-action:none}.ui{position:fixed;left:0;right:0;bottom:22px;text-align:center;pointer-events:none}
+.ui h1{font-size:15px;letter-spacing:.35em}.ui p{font-size:12px;color:#bdb2e8;margin-top:6px}
+a.back{position:fixed;top:16px;left:16px;color:#ece6ff;text-decoration:none;font-size:13px;background:rgba(255,255,255,.08);padding:8px 14px;border-radius:999px;z-index:2}
+</style></head><body>
+<a class="back" href="index.html">← Portfolio</a>
+<div class="ui"><h1>TORUS KNOT</h1><p>Drag to rotate · it morphs on its own</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,100);
+camera.position.z=30;
+var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,.35));
+var l1=new THREE.PointLight(0x8b5cff,2,90);l1.position.set(-16,10,18);scene.add(l1);
+var l2=new THREE.PointLight(0x2ee6ff,1.7,90);l2.position.set(16,-10,16);scene.add(l2);
+var group=new THREE.Group();scene.add(group);
+var geo=new THREE.TorusKnotGeometry(7.6,2.35,innerWidth<600?180:260,innerWidth<600?24:36,2,3);
+var base=geo.attributes.position.array.slice();
+var mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({
+  color:0x6d4dff,roughness:.22,metalness:.55,emissive:0x1a0b45,flatShading:true}));
+group.add(mesh);
+var wire=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x9be9ff,wireframe:true,transparent:true,opacity:.13}));
+wire.scale.setScalar(1.012);group.add(wire);
+// orbiting sparks
+var N=innerWidth<600?900:1600,pos=new Float32Array(N*3);
+for(var i=0;i<N;i++){var th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1),rr=14+Math.random()*9;
+pos[i*3]=rr*Math.sin(ph)*Math.cos(th);pos[i*3+1]=rr*Math.cos(ph)*.75;pos[i*3+2]=rr*Math.sin(ph)*Math.sin(th);}
+var sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+var sparks=new THREE.Points(sg,new THREE.PointsMaterial({size:.16,color:0xc9b8ff,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));
+scene.add(sparks);
+var drag=false,px=0,py=0,ry=0,rx=.25,vy=.005,vx=0;
+renderer.domElement.addEventListener('pointerdown',function(e){drag=true;px=e.clientX;py=e.clientY;});
+addEventListener('pointermove',function(e){if(!drag)return;vy=(e.clientX-px)*.0005;vx=(e.clientY-py)*.0005;ry+=(e.clientX-px)*.009;rx+=(e.clientY-py)*.009;rx=Math.max(-1.2,Math.min(1.2,rx));px=e.clientX;py=e.clientY;});
+addEventListener('pointerup',function(){drag=false;});
+function animate(t){requestAnimationFrame(animate);
+  var time=t*.001;
+  // morph: radial sine displacement over base vertices
+  var arr=geo.attributes.position.array;
+  for(var i=0;i<arr.length;i+=3){
+    var x=base[i],y=base[i+1],z=base[i+2];
+    var d=Math.sqrt(x*x+y*y+z*z)||1;
+    var s=1+Math.sin(time*1.6+Math.atan2(y,x)*3+z*.32)*.055;
+    arr[i]=x*s;arr[i+1]=y*s;arr[i+2]=z*s;
+  }
+  geo.attributes.position.needsUpdate=true;
+  geo.computeVertexNormals();
+  if(!drag){ry+=vy+.005;rx+=vx;vy*=.96;vx*=.96;}
+  group.rotation.y=ry;group.rotation.x=rx;
+  sparks.rotation.y=time*.05;
+  var pulse=1+Math.sin(time*1.3)*.03;group.scale.set(pulse,pulse,pulse);
+  renderer.render(scene,camera);}
+requestAnimationFrame(animate);
+addEventListener('resize',function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+})();
+</script></body></html>

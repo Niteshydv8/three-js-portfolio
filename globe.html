@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Particle Globe — Three.js</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:radial-gradient(ellipse at center,#06122b 0%,#030510 75%);color:#fff;font-family:system-ui,sans-serif;overflow:hidden}
+canvas{display:block;touch-action:none}
+.ui{position:fixed;left:0;right:0;bottom:22px;text-align:center;pointer-events:none}
+.ui h1{font-size:15px;letter-spacing:.35em;font-weight:600}
+.ui p{font-size:12px;color:#93a7d4;margin-top:6px}
+a.back{position:fixed;top:16px;left:16px;color:#cfe0ff;text-decoration:none;font-size:13px;background:rgba(255,255,255,.08);padding:8px 14px;border-radius:999px}
+</style></head><body>
+<a class="back" href="index.html">← Portfolio</a>
+<div class="ui"><h1>GLOBE</h1><p>Drag to rotate · arcs connect random cities</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var scene=new THREE.Scene();
+var camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,0.1,200);
+camera.position.z=42;
+var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+document.body.appendChild(renderer.domElement);
+var group=new THREE.Group();scene.add(group);
+var R=14;
+
+// stars
+(function(){
+  var n=900,p=new Float32Array(n*3);
+  for(var i=0;i<n;i++){var r=70+Math.random()*60,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);
+    p[i*3]=r*Math.sin(ph)*Math.cos(th);p[i*3+1]=r*Math.cos(ph);p[i*3+2]=r*Math.sin(ph)*Math.sin(th);}
+  var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
+  scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x8899cc,size:0.35,transparent:true,opacity:0.7})));
+})();
+
+// globe points (fibonacci sphere) + lat/long tint
+(function(){
+  var n=innerWidth<600?7000:12000,p=new Float32Array(n*3),c=new Float32Array(n*3);
+  var golden=Math.PI*(3-Math.sqrt(5));
+  for(var i=0;i<n;i++){
+    var y=1-(i/(n-1))*2,rad=Math.sqrt(1-y*y),th=golden*i;
+    p[i*3]=Math.cos(th)*rad*R;p[i*3+1]=y*R;p[i*3+2]=Math.sin(th)*rad*R;
+    var band=0.5+0.5*Math.sin(y*14);
+    c[i*3]=0.25+band*0.2;c[i*3+1]=0.55+band*0.3;c[i*3+2]=1;
+  }
+  var g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(p,3));
+  g.setAttribute('color',new THREE.BufferAttribute(c,3));
+  group.add(new THREE.Points(g,new THREE.PointsMaterial({size:0.22,vertexColors:true,transparent:true,opacity:0.9,depthWrite:false})));
+})();
+
+// inner sphere for occlusion feel
+group.add(new THREE.Mesh(new THREE.SphereGeometry(R*0.985,48,48),
+  new THREE.MeshBasicMaterial({color:0x081630,transparent:true,opacity:0.92})));
+
+// atmosphere glow
+(function(){
+  var c=document.createElement('canvas');c.width=c.height=256;
+  var x=c.getContext('2d'),g=x.createRadialGradient(128,128,90,128,128,128);
+  g.addColorStop(0,'rgba(70,140,255,0)');g.addColorStop(0.78,'rgba(70,140,255,0.28)');g.addColorStop(1,'rgba(70,140,255,0)');
+  x.fillStyle=g;x.fillRect(0,0,256,256);
+  var s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));
+  s.scale.set(R*2.9,R*2.9,1);scene.add(s);
+})();
+
+function llToVec(lat,lon,r){
+  var phi=(90-lat)*Math.PI/180,th=(lon+180)*Math.PI/180;
+  return new THREE.Vector3(-r*Math.sin(phi)*Math.cos(th),r*Math.cos(phi),r*Math.sin(phi)*Math.sin(th));
+}
+var cities=[[27.7,85.3],[28.6,77.2],[25.2,55.3],[51.5,-0.12],[40.7,-74],[35.7,139.7],[-33.9,151.2],[1.35,103.8],[48.85,2.35],[-23.5,-46.6],[30,31.2],[55.75,37.6]];
+var arcMat=new THREE.LineBasicMaterial({color:0xffc46b,transparent:true,opacity:0.75});
+var pulses=[];
+cities.forEach(function(c){
+  var v=llToVec(c[0],c[1],R*1.01);
+  var dot=new THREE.Mesh(new THREE.SphereGeometry(0.22,12,12),new THREE.MeshBasicMaterial({color:0xffd98a}));
+  dot.position.copy(v);group.add(dot);
+});
+for(var a=0;a<16;a++){
+  var i1=Math.floor(Math.random()*cities.length),i2=Math.floor(Math.random()*cities.length);
+  if(i1===i2)continue;
+  var A=llToVec(cities[i1][0],cities[i1][1],R),B=llToVec(cities[i2][0],cities[i2][1],R);
+  var mid=A.clone().add(B).multiplyScalar(0.5).normalize().multiplyScalar(R*(1+A.distanceTo(B)/R*0.28));
+  var curve=new THREE.QuadraticBezierCurve3(A,mid,B);
+  var pts=curve.getPoints(60);
+  var g=new THREE.BufferGeometry().setFromPoints(pts);
+  group.add(new THREE.Line(g,arcMat));
+  var pulse=new THREE.Mesh(new THREE.SphereGeometry(0.3,10,10),new THREE.MeshBasicMaterial({color:0xffffff}));
+  group.add(pulse);
+  pulses.push({curve:curve,mesh:pulse,off:Math.random(),speed:0.08+Math.random()*0.12});
+}
+
+// drag rotate
+var dragging=false,px=0,py=0,ry=0.6,rx=0.25,vy=0.0028,vx=0;
+renderer.domElement.addEventListener('pointerdown',function(e){dragging=true;px=e.clientX;py=e.clientY;});
+addEventListener('pointermove',function(e){
+  if(!dragging)return;
+  vy=(e.clientX-px)*0.00035;vx=(e.clientY-py)*0.00035;
+  ry+=(e.clientX-px)*0.007;rx+=(e.clientY-py)*0.007;
+  rx=Math.max(-1.2,Math.min(1.2,rx));px=e.clientX;py=e.clientY;
+});
+addEventListener('pointerup',function(){dragging=false;});
+
+function animate(t){
+  requestAnimationFrame(animate);
+  var time=t*0.001;
+  if(!dragging){ry+=vy;rx+=vx;vy*=0.97;vx*=0.97;if(Math.abs(vy)<0.0028)vy+=(0.0028-Math.abs(vy))*Math.sign(vy||1)*0.03;}
+  group.rotation.y=ry;group.rotation.x=rx;
+  pulses.forEach(function(p){
+    var u=(time*p.speed+p.off)%1;
+    p.mesh.position.copy(p.curve.getPoint(u));
+    var s=0.6+Math.sin(u*Math.PI)*0.9;p.mesh.scale.set(s,s,s);
+  });
+  renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+addEventListener('resize',function(){
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+})();
+</script></body></html>
